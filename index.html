@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WEOSS Records</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --accent: #c8a96e;
+    --accent-dim: #9a7e4f;
+    --accent-soft: rgba(200,169,110,0.12);
+    --dark-bg: #080808;
+    --dark-card: #111111;
+    --dark-border: #222222;
+    --text-primary: #f0ede8;
+    --text-muted: #5a5a5a;
+    --glow-accent: 0 0 20px rgba(200,169,110,0.2), 0 0 50px rgba(200,169,110,0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--dark-bg);
+    color: var(--text-primary);
+    font-family: 'Syne', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    width: 10px; height: 10px;
+    background: var(--accent);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 99999;
+    transition: transform 0.1s;
+  }
+  .cursor-ring {
+    width: 34px; height: 34px;
+    border: 1px solid rgba(200,169,110,0.35);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 99998;
+    transition: all 0.15s ease;
+  }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.35;
+  }
+
+  /* SCANLINES */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.02) 2px, rgba(0,0,0,0.02) 4px);
+    pointer-events: none;
+    z-index: 9998;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 1000;
+    padding: 1.5rem 4rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(180deg, rgba(8,8,8,0.97) 0%, transparent 100%);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(200,169,110,0.07);
+  }
+
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.2rem;
+    letter-spacing: 0.15em;
+    background: linear-gradient(135deg, #f0ede8, var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 10px rgba(200,169,110,0.15));
+  }
+
+  .logo span {
+    font-size: 0.65rem;
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 0.3em;
+    display: block;
+    background: linear-gradient(135deg, var(--accent-dim), #666);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-top: -6px;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    transition: all 0.3s;
+    position: relative;
+  }
+
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -4px; left: 0; right: 0;
+    height: 1px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transition: transform 0.3s;
+  }
+
+  .nav-links a:hover { color: var(--accent); }
+  .nav-links a:hover::after { transform: scaleX(1); }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    padding: 0 4rem;
+  }
+
+  .hero-grid-bg {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(200,169,110,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(200,169,110,0.025) 1px, transparent 1px);
+    background-size: 60px 60px;
+    animation: gridShift 20s linear infinite;
+  }
+
+  @keyframes gridShift {
+    0% { background-position: 0 0; }
+    100% { background-position: 60px 60px; }
+  }
+
+  .hero-glow-1 {
+    position: absolute;
+    width: 700px; height: 700px;
+    background: radial-gradient(circle, rgba(200,169,110,0.05) 0%, transparent 70%);
+    top: -150px; left: -150px;
+    animation: pulse 8s ease-in-out infinite;
+  }
+
+  .hero-glow-2 {
+    position: absolute;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(200,169,110,0.04) 0%, transparent 70%);
+    bottom: -80px; right: -80px;
+    animation: pulse 8s ease-in-out infinite reverse;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.1); opacity: 0.6; }
+  }
+
+  .hero-content {
+    text-align: center;
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.4em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    animation: fadeUp 1s ease both;
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(6rem, 18vw, 16rem);
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+    background: linear-gradient(160deg, #ffffff 0%, #d8d0c0 45%, var(--accent) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 30px rgba(200,169,110,0.12));
+    animation: fadeUp 1s ease 0.2s both;
+    position: relative;
+  }
+
+  .hero-subtitle {
+    font-size: 1.05rem;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+    margin-top: 1rem;
+    animation: fadeUp 1s ease 0.4s both;
+  }
+
+  .hero-subtitle em {
+    color: var(--accent);
+    font-style: normal;
+  }
+
+  .hero-cta {
+    display: flex;
+    gap: 1.5rem;
+    justify-content: center;
+    margin-top: 3rem;
+    animation: fadeUp 1s ease 0.6s both;
+  }
+
+  .btn-primary {
+    padding: 1rem 2.5rem;
+    background: var(--accent);
+    color: #080808;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border: none;
+    cursor: none;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--glow-accent);
+    background: #d4b87a;
+  }
+
+  .btn-outline {
+    padding: 1rem 2.5rem;
+    background: transparent;
+    color: var(--text-primary);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border: 1px solid #333;
+    cursor: none;
+    transition: all 0.3s;
+  }
+
+  .btn-outline:hover {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  .hero-scroll {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    animation: fadeUp 1s ease 1s both;
+  }
+
+  .scroll-line {
+    width: 1px;
+    height: 60px;
+    background: linear-gradient(180deg, var(--accent), transparent);
+    animation: scrollDown 2s ease-in-out infinite;
+  }
+
+  @keyframes scrollDown {
+    0% { transform: scaleY(0); transform-origin: top; }
+    50% { transform: scaleY(1); transform-origin: top; }
+    51% { transform: scaleY(1); transform-origin: bottom; }
+    100% { transform: scaleY(0); transform-origin: bottom; }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* SECTIONS */
+  section {
+    padding: 8rem 4rem;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.5em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .section-label::before {
+    content: '';
+    width: 30px;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3rem, 6vw, 5rem);
+    letter-spacing: 0.05em;
+    line-height: 1;
+    margin-bottom: 1rem;
+  }
+
+  .section-title .accent { color: var(--accent); }
+
+  /* LANÇAMENTOS */
+  #lancamentos { max-width: 100%; padding: 8rem 4rem; }
+  #lancamentos > * { max-width: 1400px; margin-left: auto; margin-right: auto; }
+
+  .releases-header {
+    max-width: 1400px;
+    margin: 0 auto 4rem;
+  }
+
+  .releases-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5rem;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .release-card {
+    background: var(--dark-card);
+    border: 1px solid var(--dark-border);
+    position: relative;
+    overflow: hidden;
+    cursor: none;
+    transition: all 0.4s;
+  }
+
+  .release-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(200,169,110,0.04), transparent);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+
+  .release-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(200,169,110,0.2);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.6), var(--glow-accent);
+  }
+
+  .release-card:hover::before { opacity: 1; }
+
+  .release-cover {
+    width: 100%;
+    aspect-ratio: 1;
+    background: #161616;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .release-cover-inner {
+    width: 100%; height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 5rem;
+    letter-spacing: -0.05em;
+    background: linear-gradient(135deg, #f0ede8, var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .release-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .release-card:hover .release-overlay { opacity: 1; }
+
+  .play-btn {
+    width: 56px; height: 56px;
+    border: 2px solid;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    font-size: 1.2rem;
+    transition: all 0.3s;
+    cursor: none;
+  }
+
+  .play-btn.youtube { border-color: #ff0000; color: #ff0000; }
+  .play-btn.youtube:hover {
+    background: #ff0000; color: #fff;
+    box-shadow: 0 0 20px rgba(255,0,0,0.4);
+    transform: scale(1.1);
+  }
+
+  .play-btn.spotify { border-color: #1db954; color: #1db954; }
+  .play-btn.spotify:hover {
+    background: #1db954; color: #fff;
+    box-shadow: 0 0 20px rgba(29,185,84,0.4);
+    transform: scale(1.1);
+  }
+
+  .release-info { padding: 1.5rem; }
+
+  .release-new {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+
+  .release-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.25rem;
+  }
+
+  .release-artist {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    font-family: 'Space Mono', monospace;
+  }
+
+  .release-type {
+    display: inline-block;
+    margin-top: 0.75rem;
+    padding: 0.2rem 0.6rem;
+    background: rgba(200,169,110,0.08);
+    border: 1px solid rgba(200,169,110,0.15);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    color: var(--accent-dim);
+    text-transform: uppercase;
+  }
+
+  /* ARTISTAS */
+  .artists-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 2rem;
+    margin-top: 4rem;
+  }
+
+  .artist-card {
+    background: var(--dark-card);
+    border: 1px solid var(--dark-border);
+    padding: 2.5rem;
+    position: relative;
+    overflow: hidden;
+    cursor: none;
+    transition: all 0.4s;
+  }
+
+  .artist-card::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 2px;
+    height: 0;
+    background: linear-gradient(180deg, var(--accent), var(--accent-dim), transparent);
+    transition: height 0.4s;
+  }
+
+  .artist-card:hover::after { height: 100%; }
+  .artist-card:hover {
+    border-color: rgba(200,169,110,0.15);
+    transform: translateX(3px);
+  }
+
+  .artist-avatar {
+    width: 76px; height: 76px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent-dim));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem;
+    color: #080808;
+    margin-bottom: 1.5rem;
+    position: relative;
+  }
+
+  .artist-avatar::before {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    border: 1px solid rgba(200,169,110,0.3);
+  }
+
+  .artist-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.5rem;
+  }
+
+  .artist-genre {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    color: var(--accent-dim);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  .artist-bio {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    line-height: 1.7;
+    margin-bottom: 1.5rem;
+  }
+
+  .artist-stats { display: flex; gap: 2rem; }
+  .stat { text-align: center; }
+
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    color: var(--accent);
+  }
+
+  .stat-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.2em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  /* HISTÓRIA */
+  #historia { position: relative; overflow: hidden; }
+
+  #historia::before {
+    content: 'WEOSS';
+    position: absolute;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28vw;
+    color: rgba(200,169,110,0.015);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+    pointer-events: none;
+    letter-spacing: -0.05em;
+  }
+
+  .historia-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6rem;
+    align-items: center;
+    margin-top: 4rem;
+  }
+
+  .historia-text p {
+    font-size: 1rem;
+    line-height: 1.9;
+    color: var(--text-muted);
+    margin-bottom: 1.5rem;
+  }
+
+  .historia-text p strong { color: var(--text-primary); font-weight: 700; }
+  .historia-text .highlight { color: var(--accent); font-weight: 700; }
+
+  .timeline {
+    position: relative;
+    padding-left: 2rem;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(180deg, var(--accent), rgba(200,169,110,0.1), transparent);
+  }
+
+  .timeline-item {
+    position: relative;
+    margin-bottom: 2.5rem;
+  }
+
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -2.4rem;
+    top: 0.4rem;
+    width: 7px; height: 7px;
+    background: var(--accent);
+    border-radius: 50%;
+  }
+
+  .timeline-year {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    color: var(--accent);
+    margin-bottom: 0.4rem;
+  }
+
+  .timeline-event {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.3rem;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.4rem;
+  }
+
+  .timeline-desc {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  /* CONTATO */
+  #contato { position: relative; padding-bottom: 12rem; }
+
+  .contato-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    margin-top: 4rem;
+  }
+
+  .contato-card {
+    background: var(--dark-card);
+    border: 1px solid var(--dark-border);
+    padding: 3rem;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s;
+  }
+
+  .contato-card::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-dim));
+    transform: scaleX(0);
+    transition: transform 0.4s;
+  }
+
+  .contato-card:hover::before { transform: scaleX(1); }
+  .contato-card:hover {
+    border-color: rgba(200,169,110,0.15);
+    transform: translateY(-4px);
+  }
+
+  .contato-icon { font-size: 2.5rem; margin-bottom: 1.5rem; }
+
+  .contato-card h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.75rem;
+  }
+
+  .contato-card p {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    line-height: 1.7;
+    margin-bottom: 2rem;
+  }
+
+  .contato-actions { display: flex; flex-direction: column; gap: 0.75rem; }
+
+  .contato-link {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.9rem 1.5rem;
+    background: transparent;
+    border: 1px solid var(--dark-border);
+    color: var(--text-muted);
+    text-decoration: none;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    transition: all 0.3s;
+    cursor: none;
+  }
+
+  .contato-link:hover {
+    border-color: rgba(200,169,110,0.3);
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .contato-link .icon { font-size: 1.1rem; }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--dark-border);
+    padding: 3rem 4rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .footer-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    letter-spacing: 0.15em;
+    background: linear-gradient(135deg, #f0ede8, var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .footer-copy {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--text-muted);
+    letter-spacing: 0.2em;
+  }
+
+  .footer-links { display: flex; gap: 2rem; }
+
+  .footer-links a {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    transition: color 0.3s;
+  }
+
+  .footer-links a:hover { color: var(--accent); }
+
+  /* GLITCH */
+  .glitch { position: relative; }
+  .glitch::before, .glitch::after {
+    content: attr(data-text);
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: inherit;
+    letter-spacing: inherit;
+    background: linear-gradient(160deg, #ffffff 0%, #d8d0c0 45%, var(--accent) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .glitch::before {
+    left: 2px;
+    clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%);
+    animation: glitch1 5s infinite;
+    opacity: 0.6;
+  }
+
+  .glitch::after {
+    left: -2px;
+    clip-path: polygon(0 65%, 100% 65%, 100% 100%, 0 100%);
+    animation: glitch2 5s infinite;
+    opacity: 0.6;
+  }
+
+  @keyframes glitch1 {
+    0%, 92%, 100% { transform: translateX(0); opacity: 0; }
+    93% { transform: translateX(-3px); opacity: 0.6; }
+    95% { transform: translateX(2px); opacity: 0; }
+  }
+
+  @keyframes glitch2 {
+    0%, 92%, 100% { transform: translateX(0); opacity: 0; }
+    94% { transform: translateX(3px); opacity: 0.6; }
+    96% { transform: translateX(-1px); opacity: 0; }
+  }
+
+  /* SCROLL REVEAL */
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* LIVE BADGE */
+  .live-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.3rem 0.8rem;
+    background: rgba(200,169,110,0.06);
+    border: 1px solid rgba(200,169,110,0.15);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    color: var(--accent-dim);
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+  }
+
+  .live-dot {
+    width: 5px; height: 5px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: blink 1.5s ease-in-out infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.2; }
+  }
+
+  /* MARQUEE */
+  .marquee-container {
+    overflow: hidden;
+    border-top: 1px solid var(--dark-border);
+    border-bottom: 1px solid var(--dark-border);
+    padding: 1rem 0;
+    margin: 4rem 0;
+    background: rgba(200,169,110,0.015);
+  }
+
+  .marquee-track {
+    display: flex;
+    animation: marquee 25s linear infinite;
+    white-space: nowrap;
+  }
+
+  .marquee-item {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    letter-spacing: 0.25em;
+    color: #2a2a2a;
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+  }
+
+  .marquee-item .sep {
+    width: 4px; height: 4px;
+    background: var(--accent-dim);
+    border-radius: 50%;
+  }
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* MOBILE */
+  @media (max-width: 768px) {
+    nav { padding: 1.2rem 1.5rem; }
+    .nav-links { display: none; }
+    section { padding: 5rem 1.5rem; }
+    #lancamentos { padding: 5rem 1.5rem; }
+    .historia-content { grid-template-columns: 1fr; gap: 3rem; }
+    .contato-grid { grid-template-columns: 1fr; gap: 2rem; }
+    footer { flex-direction: column; gap: 1.5rem; text-align: center; }
+    #hero { padding: 0 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">
+    WEOSS
+    <span>Records</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#lancamentos">Lançamentos</a></li>
+    <li><a href="#artistas">Artistas</a></li>
+    <li><a href="#historia">História</a></li>
+    <li><a href="#contato">Contato</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-grid-bg"></div>
+  <div class="hero-glow-1"></div>
+  <div class="hero-glow-2"></div>
+  <div class="hero-content">
+    <div class="hero-tag"> Gravadora Independente · Trap & Hip-Hop</div>
+    <h1 class="hero-title glitch" data-text="WEOSS">WEOSS</h1>
+    <p class="hero-subtitle">Sua <em>voz</em>, nosso <em>mundo</em></p>
+    <div class="hero-cta">
+      <a href="#lancamentos" class="btn-primary">Ver Lançamentos</a>
+      <a href="#contato" class="btn-outline">Enviar Demo</a>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-container">
+  <div class="marquee-track">
+    <div class="marquee-item">WEOSS RECORDS <span class="sep"></span> TRAP <span class="sep"></span> HIP-HOP <span class="sep"></span> NOVOS TALENTOS <span class="sep"></span> WEOSS RECORDS <span class="sep"></span> TRAP <span class="sep"></span> HIP-HOP <span class="sep"></span> NOVOS TALENTOS <span class="sep"></span></div>
+    <div class="marquee-item">WEOSS RECORDS <span class="sep"></span> TRAP <span class="sep"></span> HIP-HOP <span class="sep"></span> NOVOS TALENTOS <span class="sep"></span> WEOSS RECORDS <span class="sep"></span> TRAP <span class="sep"></span> HIP-HOP <span class="sep"></span> NOVOS TALENTOS <span class="sep"></span></div>
+  </div>
+</div>
+
+<!-- LANÇAMENTOS -->
+<div id="lancamentos">
+  <div class="releases-header reveal">
+    <div class="section-label">Músicas</div>
+    <h2 class="section-title">Novos <span class="accent">Lançamentos</span></h2>
+    <div class="live-badge"><div class="live-dot"></div> Atualizado em 2026</div>
+  </div>
+
+  <div class="releases-grid">
+
+    <div class="release-card reveal">
+      <div class="release-cover">
+        <div class="release-cover-inner">W1</div>
+        <div class="release-overlay">
+          <a href="https://www.youtube.com/watch?v=o_6nw0AFhBM" target="_blank" class="play-btn youtube" title="Assistir no YouTube">▶</a>
+          <a href="https://open.spotify.com/intl-pt/track/1qiG8vTL3tPfomPKnWzRVN" target="_blank" class="play-btn spotify" title="Ouvir no Spotify">♪</a>
+        </div>
+      </div>
+      <div class="release-info">
+        <div class="release-new">● Novo Lançamento</div>
+        <div class="release-title">PVD</div>
+        <div class="release-artist">PXT & Carvalho · WEOSS</div>
+        <span class="release-type">Single</span>
+      </div>
+    </div>
+
+    <div class="release-card reveal">
+      <div class="release-cover" style="background: #141414;">
+        <div class="release-cover-inner" style="background: linear-gradient(135deg, #888, #c8a96e); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">W2</div>
+        <div class="release-overlay">
+          <a href="https://youtube.com" target="_blank" class="play-btn youtube">▶</a>
+          <a href="https://spotify.com" target="_blank" class="play-btn spotify">♪</a>
+        </div>
+      </div>
+      <div class="release-info">
+        <div class="release-new">● Em Alta</div>
+        <div class="release-title">Nome da Música</div>
+        <div class="release-artist">Nome do Artista · WEOSS</div>
+        <span class="release-type">Álbum</span>
+      </div>
+    </div>
+
+    <div class="release-card reveal">
+      <div class="release-cover" style="background: #0f0f0f;">
+        <div class="release-cover-inner" style="background: linear-gradient(135deg, #aaa, #fff); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">W3</div>
+        <div class="release-overlay">
+          <a href="https://youtube.com" target="_blank" class="play-btn youtube">▶</a>
+          <a href="https://spotify.com" target="_blank" class="play-btn spotify">♪</a>
+        </div>
+      </div>
+      <div class="release-info">
+        <div class="release-new">● Destaque</div>
+        <div class="release-title">Nome da Música</div>
+        <div class="release-artist">Nome do Artista · WEOSS</div>
+        <span class="release-type">Feat.</span>
+      </div>
+    </div>
+
+    <div class="release-card reveal">
+      <div class="release-cover" style="background: #131313;">
+        <div class="release-cover-inner" style="background: linear-gradient(135deg, #c8a96e, #8a7040); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">W4</div>
+        <div class="release-overlay">
+          <a href="https://youtube.com" target="_blank" class="play-btn youtube">▶</a>
+          <a href="https://spotify.com" target="_blank" class="play-btn spotify">♪</a>
+        </div>
+      </div>
+      <div class="release-info">
+        <div class="release-new">● Mais ouvida</div>
+        <div class="release-title">Nome da Música</div>
+        <div class="release-artist">Nome do Artista · WEOSS</div>
+        <span class="release-type">EP</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ARTISTAS -->
+<section id="artistas">
+  <div class="reveal">
+    <div class="section-label">Nosso Elenco</div>
+    <h2 class="section-title">Nossos <span class="accent">Artistas</span></h2>
+  </div>
+
+  <div class="artists-grid">
+
+    <div class="artist-card reveal">
+      <div class="artist-avatar">A1</div>
+      <div class="artist-name">Nome do Artista</div>
+      <div class="artist-genre">Estilo/Genero · Estilo/Genero · Estilo/Genero</div>
+      <p class="artist-bio">Breve história do artista: de onde veio, como começou, o que representa. Esse espaço conta a trajetória.</p>
+      <div class="artist-stats">
+        <div class="stat"><div class="stat-num">0M+</div><div class="stat-label">Streams</div></div>
+        <div class="stat"><div class="stat-num">0</div><div class="stat-label">Singles</div></div>
+        <div class="stat"><div class="stat-num">0</div><div class="stat-label">Álbuns</div></div>
+      </div>
+    </div>
+
+    <div class="artist-card reveal">
+      <div class="artist-avatar" style="background: linear-gradient(135deg, #888, #555);">A2</div>
+      <div class="artist-name">Nome do Artista</div>
+      <div class="artist-genre">Estilo/Genero · Estilo/Genero · Estilo/Genero</div>
+      <p class="artist-bio">Breve história do artista: de onde veio, como começou, o que representa. Esse espaço conta a trajetória.</p>
+      <div class="artist-stats">
+        <div class="stat"><div class="stat-num">0M+</div><div class="stat-label">Streams</div></div>
+        <div class="stat"><div class="stat-num">0</div><div class="stat-label">Singles</div></div>
+        <div class="stat"><div class="stat-num">0</div><div class="stat-label">Álbuns</div></div>
+      </div>
+    </div>
+
+    <div class="artist-card reveal">
+      <div class="artist-avatar" style="background: linear-gradient(135deg, #aaa, #c8a96e);">A3</div>
+      <div class="artist-name">Nome do Artista</div>
+      <div class="artist-genre">Estilo/Genero · Estilo/Genero · Estilo/Genero</div>
+      <p class="artist-bio">Breve história do artista: de onde veio, como começou, o que representa. Esse espaço conta a trajetória.</p>
+      <div class="artist-stats">
+        <div class="stat"><div class="stat-num">0M+</div><div class="stat-label">Streams</div></div>
+        <div class="stat"><div class="stat-num">0</div><div class="stat-label">Singles</div></div>
+        <div class="stat"><div class="stat-num">0</div><div class="stat-label">Álbuns</div></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- HISTÓRIA -->
+<section id="historia">
+  <div class="reveal">
+    <div class="section-label">Quem Somos</div>
+    <h2 class="section-title">A História da <span class="accent">WEOSS</span></h2>
+  </div>
+
+  <div class="historia-content">
+    <div class="historia-text reveal">
+      <p>A <strong>WEOSS Records</strong> nasceu da <span class="highlight">paixão pelo som das ruas</span> e da vontade de dar voz a quem tem talento mas falta plataforma. Fundada com o propósito de transformar o cenário musical independente, a gravadora surgiu acreditando que o Trap e o Hip-Hop são mais do que música — são <strong>cultura, resistência e identidade</strong>.</p>
+      <p>Desde o início, nossa missão é clara: <strong>descobrir, desenvolver e lançar artistas</strong> que carregam autenticidade no sangue. Cada beat, cada letra, cada clipe que passa pela WEOSS é construído com cuidado, estratégia e muito respeito pela arte.</p>
+      <p>Hoje, a WEOSS é mais do que uma gravadora — é uma <span class="highlight">família</span>. Um ecossistema onde artistas crescem juntos, se apoiam e constroem carreiras sólidas sem abrir mão de quem são.</p>
+    </div>
+
+    <div class="timeline reveal">
+      <div class="timeline-item">
+        <div class="timeline-year">ANO DE FUNDAÇÃO</div>
+        <div class="timeline-event">Fundação da WEOSS - 2024</div>
+        <div class="timeline-desc">A gravadora nasce.</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">PRIMEIRO LANÇAMENTO</div>
+        <div class="timeline-event">Primeiro Single</div>
+        <div class="timeline-desc">O primeiro lançamento oficial da gravadora.</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">CRESCIMENTO</div>
+        <div class="timeline-event">Expansão do Elenco</div>
+        <div class="timeline-desc">Novos artistas.</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">HOJE</div>
+        <div class="timeline-event">O Futuro é WEOSS</div>
+        <div class="timeline-desc">Com vários projetos e a trajetoria sendo feita, a WEOSS está construindo seu legado.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTATO -->
+<section id="contato">
+  <div class="reveal">
+    <div class="section-label">Fale Conosco</div>
+    <h2 class="section-title">Vamos <span class="accent">Conversar</span></h2>
+  </div>
+
+  <div class="contato-grid">
+
+    <div class="contato-card reveal">
+      <div class="contato-icon"></div>
+      <h3>Enviar Demo</h3>
+      <p>Tem talento e quer ser o próximo da WEOSS? Manda sua demo direto pra gente. A gente te ouve com atenção.</p>
+      <div class="contato-actions">
+        <a href="mailto:contato@weoss.com.br?subject=Demo - [Seu Nome]&body=Olá! Meu nome é [Nome] e gostaria de enviar minha demo para a WEOSS Records." class="contato-link">
+          <span class="icon">✉</span> Enviar por E-mail
+        </a>
+        <a href="https://wa.me/5500000000000?text=Olá!%20Quero%20enviar%20minha%20demo%20para%20a%20WEOSS%20Records." target="_blank" class="contato-link">
+          <span class="icon">💬</span> Enviar pelo WhatsApp
+        </a>
+      </div>
+    </div>
+
+    <div class="contato-card reveal">
+      <div class="contato-icon"></div>
+      <h3>Contratar Artista</h3>
+      <p>Quer contratar um dos nossos artistas para show, evento, feat, campanha ou qualquer projeto? Fala com a nossa equipe e a gente fecha o melhor negócio.</p>
+      <div class="contato-actions">
+        <a href="mailto:booking@weoss.com.br?subject=Contratação de Artista&body=Olá! Gostaria de contratar um artista da WEOSS Records." class="contato-link">
+          <span class="icon">✉</span> Booking por E-mail
+        </a>
+        <a href="https://wa.me/5500000000000?text=Olá!%20Gostaria%20de%20contratar%20um%20artista%20da%20WEOSS%20Records." target="_blank" class="contato-link">
+          <span class="icon">💬</span> Booking pelo WhatsApp
+        </a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">WEOSS</div>
+  <div class="footer-copy">© 2025 WEOSS Records · Todos os direitos reservados</div>
+  <div class="footer-links">
+    <a href="#lancamentos">Lançamentos</a>
+    <a href="#artistas">Artistas</a>
+    <a href="#historia">História</a>
+    <a href="#contato">Contato</a>
+  </div>
+</footer>
+
+<script>
+  // CUSTOM CURSOR
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx - 5 + 'px';
+    cursor.style.top = my - 5 + 'px';
+  });
+
+  function animateRing() {
+    rx += (mx - rx - 17) * 0.12;
+    ry += (my - ry - 17) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+
+  document.querySelectorAll('a, button').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.transform = 'scale(2)';
+      ring.style.transform = 'scale(1.4)';
+      ring.style.borderColor = 'rgba(200,169,110,0.5)';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.transform = 'scale(1)';
+      ring.style.transform = 'scale(1)';
+      ring.style.borderColor = 'rgba(200,169,110,0.35)';
+    });
+  });
+
+  // SCROLL REVEAL
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 80);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+  reveals.forEach(el => observer.observe(el));
+
+  // ACTIVE NAV
+  const sections = document.querySelectorAll('section, div[id]');
+  const navLinks = document.querySelectorAll('.nav-links a');
+
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => {
+      if (window.scrollY >= s.offsetTop - 200) current = s.id;
+    });
+    navLinks.forEach(a => {
+      a.style.color = a.getAttribute('href') === '#' + current ? 'var(--accent)' : '';
+    });
+  });
+</script>
+</body>
+</html>
